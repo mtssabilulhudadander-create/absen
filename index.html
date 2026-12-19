@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Absensi Harian - MTs Sabilul Huda Kedungrejo</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background-color: #ecfdf5; color: #1e293b; line-height: 1.5; }
+    .marquee-bar { background: #065f46; color: #fcd34d; padding: 10px 0; overflow: hidden; font-weight: bold; font-size: 14px; }
+    .marquee-text { display: inline-block; white-space: nowrap; animation: scrollText 18s linear infinite; }
+    @keyframes scrollText { 0% { transform: translateX(100vw); } 100% { transform: translateX(-100%); } }
+    header { background: #ffffff; border-bottom: 4px solid #059669; box-shadow: 0 2px 8px rgba(0,0,0,0.06); text-align: center; padding: 20px 16px 14px; }
+    .logo-img { width: 96px; height: 96px; object-fit: contain; margin: 0 auto 10px; display: block; }
+    h1 { color: #064e3b; font-size: 20px; font-weight: 800; }
+    .subtitle { color: #64748b; font-size: 13px; margin-bottom: 12px; }
+    .clock-box { display: inline-flex; align-items: center; gap: 10px; background: #064e3b; color: #fff; padding: 8px 18px; border-radius: 999px; font-size: 14px; margin-bottom: 16px; }
+    .clock-time { color: #fcd34d; font-weight: bold; font-size: 16px; }
+    nav { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+    .nav-btn { padding: 9px 16px; border: none; border-radius: 8px; font-weight: 600; font-size: 13px; cursor: pointer; background: #d1fae5; color: #065f46; transition: 0.2s; }
+    .nav-btn.active { background: #059669; color: #ffffff; }
+    main { max-width: 900px; margin: 20px auto; padding: 0 16px 40px; }
+    .card { background: #ffffff; border-radius: 16px; padding: 20px; margin-bottom: 18px; border: 1px solid #d1fae5; box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
+    .card h2 { color: #064e3b; font-size: 17px; margin-bottom: 14px; }
+    .class-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .class-btn { padding: 14px 8px; border-radius: 12px; border: 2px solid #a7f3d0; background: #fff; color: #065f46; font-weight: 800; font-size: 15px; cursor: pointer; }
+    .class-btn.active { background: #059669; color: #fff; border-color: #059669; }
+    .form-group { margin-bottom: 16px; }
+    label.title { display: block; font-weight: 600; font-size: 14px; margin-bottom: 6px; }
+    select, input[type="text"], input[type="password"], input[type="date"] { width: 100%; padding: 11px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 14px; background: #f8fafc; }
+    .ibadah-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+    .ibadah-item { display: flex; align-items: center; gap: 8px; padding: 10px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 13px; cursor: pointer; }
+    .ibadah-item input { accent-color: #059669; width: 16px; height: 16px; }
+    .preview-img { max-height: 180px; border-radius: 10px; margin-top: 10px; border: 1px solid #cbd5e1; display: none; }
+    .info-box { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; padding: 12px; border-radius: 10px; font-size: 12px; margin-bottom: 14px; }
+    .submit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 520px) { .submit-grid { grid-template-columns: 1fr; } }
+    .btn-submit { padding: 14px; border: none; border-radius: 12px; font-weight: 700; font-size: 14px; color: #fff; cursor: pointer; }
+    .btn-masuk { background: #059669; }
+    .btn-masuk:hover { background: #047857; }
+    .btn-pulang { background: #f59e0b; }
+    .btn-pulang:hover { background: #d97706; }
+    .btn-secondary { background: #0284c7; }
+    .btn-secondary:hover { background: #0369a1; }
+    .status-msg { text-align: center; font-size: 13px; font-weight: 600; margin-top: 12px; }
+    .hidden { display: none !important; }
+    .filter-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    @media (max-width: 640px) { .filter-grid { grid-template-columns: 1fr; } }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { background: #065f46; color: #fff; padding: 10px; text-align: left; white-space: nowrap; }
+    td { padding: 10px; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
+    .badge { padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; display: inline-block; }
+    .badge-masuk { background: #d1fae5; color: #065f46; }
+    .badge-pulang { background: #fef3c7; color: #92400e; }
+    .badge-libur { background: #fee2e2; color: #b91c1c; padding: 3px 6px; border-radius: 4px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .thumb-foto { width: 88px; height: 88px; object-fit: cover; border-radius: 8px; border: 2px solid #059669; cursor: pointer; display: block; margin-bottom: 4px; }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: flex; align-items: center; justify-content: center; z-index: 999; padding: 16px; }
+    .modal-box { background: #fff; border-radius: 16px; padding: 16px; max-width: 520px; width: 100%; text-align: center; }
+    .modal-box img { max-width: 100%; max-height: 70vh; border-radius: 10px; margin-bottom: 12px; }
+  </style>
+</head>
+<body>
+
+  <div class="marquee-bar">
+    <div class="marquee-text">
+      SELAMAT DATANG DI MTS SABILUL HUDA KEDUNGREJO &nbsp; • &nbsp; SISTEM ABSENSI KEGIATAN IBADAH HARIAN SISWA (SHOLAT DHUHA &amp; SHOLAT LIMA WAKTU) &nbsp; • &nbsp; NGUMPAKDALEM - DANDER - BOJONEGORO
+    </div>
+  </div>
+
+  <header>
+    <img src="logo.png" alt="Logo MTs Sabilul Huda" class="logo-img" />
+    <h1>MTs SABILUL HUDA KEDUNGREJO</h1>
+    <p class="subtitle">Ngumpakdalem - Dander - Bojonegoro</p>
+    <div class="clock-box">
+      <span id="realtime-date">Memuat tanggal...</span>
+      <span>|</span>
+      <span id="realtime-clock" class="clock-time">00:00:00 WIB</span>
+    </div>
+    <nav>
+      <button onclick="switchTab('siswa')" id="tab-siswa" class="nav-btn active">Absensi Siswa</button>
+      <button onclick="switchTab('wali')" id="tab-wali" class="nav-btn">Cek Wali Murid</button>
+      <button onclick="switchTab('admin')" id="tab-admin" class="nav-btn">Admin Madrasah</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- TAB SISWA -->
+    <section id="view-siswa">
+      <div class="card">
+        <h2>1. Pilih Kelas</h2>
+        <div class="class-grid">
+          <button onclick="selectClass('Kelas 7')" id="btn-Kelas 7" class="class-btn active">KELAS 7</button>
+          <button onclick="selectClass('Kelas 8')" id="btn-Kelas 8" class="class-btn">KELAS 8</button>
+          <button onclick="selectClass('Kelas 9')" id="btn-Kelas 9" class="class-btn">KELAS 9</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>2. Data Siswa &amp; Kegiatan Ibadah</h2>
+        <div class="form-group">
+          <label class="title">Pilih Nama Siswa (<span id="selected-class-label">Kelas 7</span>)</label>
+          <select id="student-select"></select>
+        </div>
+
+        <div class="form-group">
+          <label class="title">Kegiatan Harian yang Dilaksanakan</label>
+          <div class="ibadah-grid">
+            <label class="ibadah-item"><input type="checkbox" name="ibadah" value="Sholat Dhuha"> Sholat Dhuha</label>
+            <label class="ibadah-item"><input type="checkbox" name="ibadah" value="Sholat Subuh"> Sholat Subuh</label>
+            <label class="ibadah-item"><input type="checkbox" name="ibadah" value="Sholat Dzuhur"> Sholat Dzuhur</label>
+            <label class="ibadah-item"><input type="checkbox" name="ibadah" value="Sholat Ashar"> Sholat Ashar</label>
+            <label class="ibadah-item"><input type="checkbox" name="ibadah" value="Sholat Maghrib"> Sholat Maghrib</label>
+            <label class="ibadah-item"><input type="checkbox" name="ibadah" value="Sholat Isya"> Sholat Isya</label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="title">Unggah Foto Bukti Kegiatan (Wajib)</label>
+          <input type="file" id="foto-input" accept="image/*" capture="environment" onchange="previewImage(event)" />
+          <img id="foto-preview" class="preview-img" />
+        </div>
+
+        <div class="info-box">
+          <strong>Jadwal Absensi:</strong> Absen Masuk dibuka mulai pukul <strong>07.00 WIB</strong> dan Absen Pulang dibuka mulai pukul <strong>13.00 WIB</strong>.
+        </div>
+
+        <div class="submit-grid">
+          <button onclick="submitAttendance('Absen Masuk')" id="btn-masuk" class="btn-submit btn-masuk">Kirim Absen Masuk (07.00 WIB)</button>
+          <button onclick="submitAttendance('Absen Pulang')" id="btn-pulang" class="btn-submit btn-pulang">Kirim Absen Pulang (13.00 WIB)</button>
+        </div>
+        <p id="submit-status" class="status-msg"></p>
+      </div>
+    </section>
+
+    <!-- TAB WALI MURID -->
+    <section id="view-wali" class="hidden">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:8px;">
+          <h2 style="margin:0;">Pantauan Kehadiran &amp; Ibadah Siswa</h2>
+          <button onclick="fetchFromSheets()" class="nav-btn">Muat Ulang Data</button>
+        </div>
+
+        <div class="filter-grid">
+          <div>
+            <label style="font-size:12px; font-weight:600; display:block; margin-bottom:4px;">Filter Kelas</label>
+            <select id="filter-wali-kelas" onchange="onWaliClassChange()">
+              <option value="ALL">Semua Kelas (7, 8, 9)</option>
+              <option value="Kelas 7">Kelas 7</option>
+              <option value="Kelas 8">Kelas 8</option>
+              <option value="Kelas 9">Kelas 9</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:12px; font-weight:600; display:block; margin-bottom:4px;">Filter Tanggal</label>
+            <div style="display:flex; gap:6px;">
+              <input type="date" id="filter-wali-tanggal" onchange="renderWaliTable()" />
+              <button onclick="clearWaliDate()" class="nav-btn" style="padding:0 10px; font-size:12px;">Semua</button>
+            </div>
+          </div>
+          <div>
+            <label style="font-size:12px; font-weight:600; display:block; margin-bottom:4px;">Pilih Nama Murid (Untuk Lihat Foto)</label>
+            <select id="filter-wali-student" onchange="renderWaliTable()">
+              <option value="">-- Semua Murid (Foto Disembunyikan) --</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Waktu</th>
+                <th>Kelas</th>
+                <th>Nama Siswa</th>
+                <th>Jenis</th>
+                <th>Kegiatan</th>
+                <th>Foto Bukti</th>
+              </tr>
+            </thead>
+            <tbody id="wali-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB ADMIN -->
+    <section id="view-admin" class="hidden">
+      <div id="admin-login-box" class="card" style="max-width:400px; margin:0 auto; text-align:center;">
+        <h2>Login Admin Madrasah</h2>
+        <p style="font-size:12px; color:#64748b; margin-bottom:12px;">Masukkan PIN Admin (Default: <strong>123456</strong>)</p>
+        <div class="form-group">
+          <input type="password" id="admin-pin-input" placeholder="Masukkan PIN" style="text-align:center;" />
+        </div>
+        <button onclick="loginAdmin()" class="btn-submit btn-masuk" style="width:100%;">Masuk Panel Admin</button>
+      </div>
+
+      <div id="admin-panel" class="hidden">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+            <h2 style="margin:0;">Panel Kelola Admin Madrasah</h2>
+            <button onclick="logoutAdmin()" style="color:#dc2626; background:none; border:none; font-weight:bold; cursor:pointer;">Keluar</button>
+          </div>
+
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap:10px; margin-bottom:18px;">
+            <button onclick="toggleRekapSection()" class="btn-submit btn-secondary">📊 Lihat / Sembunyikan Rekap</button>
+            <a id="sheets-direct-link" href="https://docs.google.com/spreadsheets" target="_blank" class="btn-submit btn-masuk" style="text-align:center; text-decoration:none; display:block;">📑 Buka Google Sheets</a>
+          </div>
+
+          <div class="form-group" style="border-top:1px solid #e2e8f0; padding-top:14px;">
+            <label class="title">Pengaturan Jadwal Absen</label>
+            <label style="display:flex; align-items:center; gap:8px; font-size:14px;">
+              <input type="checkbox" id="strict-time-toggle" style="width:16px; height:16px;" />
+              Kunci tombol absen di luar jam operasional (Masuk &ge; 07.00, Pulang &ge; 13.00 WIB)
+            </label>
+          </div>
+
+          <div class="form-group" style="border-top:1px solid #e2e8f0; padding-top:14px;">
+            <label class="title">Ubah PIN Admin</label>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+              <input type="password" id="new-pin-input" placeholder="PIN Baru (min. 4 digit)" />
+              <input type="password" id="confirm-pin-input" placeholder="Ulangi PIN Baru" />
+            </div>
+          </div>
+
+          <button onclick="saveAdminSettings()" class="btn-submit btn-masuk">Simpan Pengaturan</button>
+          <p id="admin-save-msg" class="status-msg" style="text-align:left; color:#047857;"></p>
+        </div>
+
+        <!-- REKAP ADMIN -->
+        <div id="admin-rekap-box" class="card hidden">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+            <h2 style="margin:0;">Rekapitulasi Kehadiran &amp; Ibadah</h2>
+            <div style="display:flex; gap:6px;">
+              <button onclick="switchRekapMode('bulanan')" id="btn-mode-bulanan" class="nav-btn active">Ringkasan Bulanan</button>
+              <button onclick="switchRekapMode('harian')" id="btn-mode-harian" class="nav-btn">Matriks Harian (1-31)</button>
+            </div>
+          </div>
+
+          <div class="filter-grid" style="margin-bottom:14px;">
+            <select id="rekap-bulan" onchange="renderRekap()">
+              <option value="1">Januari</option>
+              <option value="2">Februari</option>
+              <option value="3">Maret</option>
+              <option value="4">April</option>
+              <option value="5">Mei</option>
+              <option value="6">Juni</option>
+              <option value="7">Juli</option>
+              <option value="8">Agustus</option>
+              <option value="9">September</option>
+              <option value="10">Oktober</option>
+              <option value="11">November</option>
+              <option value="12">Desember</option>
+            </select>
+            <select id="rekap-tahun" onchange="renderRekap()">
+              <option value="2026">Tahun 2026</option>
+              <option value="2027">Tahun 2027</option>
+            </select>
+            <select id="rekap-kelas" onchange="renderRekap()">
+              <option value="ALL">Semua Kelas</option>
+              <option value="Kelas 7">Kelas 7</option>
+              <option value="Kelas 8">Kelas 8</option>
+              <option value="Kelas 9">Kelas 9</option>
+            </select>
+          </div>
+
+          <div id="rekap-bulanan-wrap" class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>Kelas</th>
+                  <th>Nama Siswa</th>
+                  <th>Masuk</th>
+                  <th>Pulang</th>
+                  <th>Dhuha</th>
+                  <th>Subuh</th>
+                  <th>Dzuhur</th>
+                  <th>Ashar</th>
+                  <th>Maghrib</th>
+                  <th>Isya</th>
+                  <th>Total</th>
+                </tr>
+              </thead>
+              <tbody id="rekap-bulanan-body"></tbody>
+            </table>
+          </div>
+
+          <div id="rekap-harian-wrap" class="table-wrap hidden">
+            <p style="font-size:12px; color:#64748b; margin-bottom:8px;">* Hari Jum'at dan Hari Libur Nasional (2026–2027) otomatis ditandai <strong>Hari Libur</strong>.</p>
+            <table>
+              <thead id="rekap-harian-head"></thead>
+              <tbody id="rekap-harian-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL FOTO -->
+  <div id="foto-modal" class="modal-overlay hidden" onclick="closeModal()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <h3 id="modal-title" style="color:#064e3b; font-size:15px; margin-bottom:10px;">Bukti Kegiatan</h3>
+      <img id="modal-img" src="" alt="Bukti Kegiatan" />
+      <div style="display:flex; gap:10px; justify-content:center;">
+        <a id="modal-drive-link" href="#" target="_blank" class="nav-btn" style="text-decoration:none;">Buka di Google Drive</a>
+        <button onclick="closeModal()" class="nav-btn" style="background:#fee2e2; color:#b91c1c;">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEPLOY_ID = "AKfycbyjfOyJTxSlfB0sHWSM0JvJjudFGQlUuEU1atTfRbufaEzNwu6Tyk4QhbPs4o0mjiwg";
+    const SCRIPT_URL = "https://script.google.com/macros/s/" + DEPLOY_ID + "/exec";
+
+    const HOLIDAYS_2026_2027 = [
+      "2026-01-01","2026-01-16","2026-02-17","2026-03-19","2026-03-21","2026-03-22",
+      "2026-04-03","2026-04-05","2026-05-01","2026-05-14","2026-05-27","2026-05-31",
+      "2026-06-01","2026-06-16","2026-08-17","2026-08-25","2026-12-25",
+      "2027-01-01","2027-01-05","2027-02-06","2027-03-08","2027-03-10","2027-03-11",
+      "2027-03-26","2027-03-28","2027-05-01","2027-05-06","2027-05-17","2027-05-20",
+      "2027-06-01","2027-06-06","2027-08-15","2027-08-17","2027-12-25","2027-12-26"
+    ];
+
+    const STUDENTS = {
+      "Kelas 7": [
+        { nama: "CHELSEA OLIVEA", nisn: "3145845123" },
+        { nama: "DARA AURORA QUEEN CHUMAIROH", nisn: "3149831387" },
+        { nama: "DESI LIA SAFITRI", nisn: "3133610496" },
+        { nama: "ELZIA WULAN ROMADONA", nisn: "3142997410" },
+        { nama: "NAYLA NUR FITRIYYAH", nisn: "3132014039" },
+        { nama: "RAZITA AZYYATI", nisn: "3144196854" },
+        { nama: "SALMA IZZATUL JANNAH", nisn: "3137517284" },
+        { nama: "SITI VALENSIA SAMPURNA WATI", nisn: "3133268831" }
+      ],
+      "Kelas 8": [
+        { nama: "AHMAD FATIR HASAN", nisn: "3136076689" },
+        { nama: "ASHILA RACHELIA AGNES", nisn: "3137104985" },
+        { nama: "ERINA SEPTIANI", nisn: "3128446624" },
+        { nama: "FAHIMATUL AUFA", nisn: "3129805414" },
+        { nama: "LAILA AYU NUR ROMADONI", nisn: "3122117788" },
+        { nama: "M. LATHIFUL MA'RIF ALAZIZ", nisn: "3128443378" },
+        { nama: "MEY KAILA VERDA KIRANA", nisn: "3130699899" },
+        { nama: "MUHAMAD SLAMET SRIYANTO", nisn: "3136688262" },
+        { nama: "MUHAMMAD MUSTAFIT ULUM", nisn: "3136768539" },
+        { nama: "NOVI SUSILAWATI", nisn: "3126554545" },
+        { nama: "NURUL AZKIYA MAULIDA", nisn: "3128719721" },
+        { nama: "QOTRUN NADA ROHADATUL AISY", nisn: "3138504809" },
+        { nama: "SITI MAULIDA", nisn: "3137366952" },
+        { nama: "VINA QIQI TAZKIAH", nisn: "3125810763" }
+      ],
+      "Kelas 9": [
+        { nama: "AHMAD BAIHAQI", nisn: "3118959373" },
+        { nama: "AHMAD MIFTACHUR ROHMAN", nisn: "3122225322" },
+        { nama: "ARYA DWI PRASETYA", nisn: "3129304676" },
+        { nama: "DINDA KANZA AFRA AZRA", nisn: "3118359517" },
+        { nama: "EVANT CASANOVA DANUARTA", nisn: "3122092958" },
+        { nama: "LITA AMELIANI", nisn: "3128380435" },
+        { nama: "M. ABUL FADHOL AKHYAR", nisn: "3122109402" },
+        { nama: "M. FALIHUL ABROR", nisn: "3122627300" },
+        { nama: "MAHENDRA ADI SAPUTRA", nisn: "3121284982" },
+        { nama: "MUHAMMAD ANDRIAN CHOIRUR ROZIKIN", nisn: "3117227572" },
+        { nama: "MUHAMMAD RENDI OKI YUSUF AFANDI", nisn: "3118630641" },
+        { nama: "MUTIARA SETYO RINI", nisn: "3118473725" },
+        { nama: "NOVIA PERMATA SARI", nisn: "3110900372" },
+        { nama: "PARIS AKBAR YOSWARA", nisn: "3115498673" },
+        { nama: "PRISKA LILIANDINI", nisn: "3102112345" },
+        { nama: "RIKO FANDI ROMADHON", nisn: "3127444596" },
+        { nama: "SALSA NAFISATUS SAHRO", nisn: "3117758325" },
+        { nama: "SELFI REGINA PUTRI", nisn: "3125423806" },
+        { nama: "SINDY AMELIA CAHYANI", nisn: "3127939498" },
+        { nama: "SYIFAYATUS SHOLIKHAH", nisn: "3122011606" }
+      ]
+    };
+
+    let currentClass = "Kelas 7";
+    let compressedBase64 = "";
+    let rekapMode = "bulanan";
+    let attendanceRecords = JSON.parse(localStorage.getItem("mts_local_records") || "[]");
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById("realtime-clock").textContent = now.toLocaleTimeString("id-ID", { timeZone: "Asia/Jakarta", hour12: false }) + " WIB";
+      document.getElementById("realtime-date").textContent = now.toLocaleDateString("id-ID", { timeZone: "Asia/Jakarta", weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    function switchTab(tab) {
+      ["siswa", "wali", "admin"].forEach(function(t) {
+        document.getElementById("view-" + t).classList.toggle("hidden", t !== tab);
+        document.getElementById("tab-" + t).classList.toggle("active", t === tab);
+      });
+      if (tab === "wali") {
+        populateWaliStudentDropdown();
+        fetchFromSheets();
+      }
+    }
+
+    function selectClass(kelas) {
+      currentClass = kelas;
+      document.getElementById("selected-class-label").textContent = kelas;
+      document.querySelectorAll(".class-btn").forEach(function(btn) {
+        btn.classList.toggle("active", btn.id === "btn-" + kelas);
+      });
+      const select = document.getElementById("student-select");
+      select.innerHTML = "";
+      const def = document.createElement("option");
+      def.value = "";
+      def.textContent = "-- Pilih Nama Anda --";
+      select.appendChild(def);
+      STUDENTS[kelas].forEach(function(s) {
+        const opt = document.createElement("option");
+        opt.value = s.nama + "|" + s.nisn;
+        opt.textContent = s.nama + " (NISN: " + s.nisn + ")";
+        select.appendChild(opt);
+      });
+    }
+    selectClass("Kelas 7");
+
+    function previewImage(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement("canvas");
+          const maxW = 700;
+          const scale = maxW / img.width;
+          canvas.width = img.width > maxW ? maxW : img.width;
+          canvas.height = img.width > maxW ? img.height * scale : img.height;
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          compressedBase64 = canvas.toDataURL("image/jpeg", 0.65);
+          const preview = document.getElementById("foto-preview");
+          preview.src = compressedBase64;
+          preview.style.display = "block";
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function submitAttendance(jenis) {
+      const statusEl = document.getElementById("submit-status");
+      const studentVal = document.getElementById("student-select").value;
+      const checkedIbadah = Array.from(document.querySelectorAll('input[name="ibadah"]:checked')).map(function(cb) { return cb.value; });
+
+      if (!studentVal) { statusEl.style.color = "#dc2626"; statusEl.textContent = "Silakan pilih nama siswa terlebih dahulu!"; return; }
+      if (checkedIbadah.length === 0) { statusEl.style.color = "#dc2626"; statusEl.textContent = "Pilih minimal satu kegiatan sholat!"; return; }
+      if (!compressedBase64) { statusEl.style.color = "#dc2626"; statusEl.textContent = "Wajib melampirkan foto bukti kegiatan!"; return; }
+
+      const now = new Date();
+      const wibHour = parseInt(now.toLocaleTimeString("en-GB", { timeZone: "Asia/Jakarta", hour: "2-digit" }));
+      const strictMode = localStorage.getItem("mts_strict_time") === "true";
+
+      if (strictMode) {
+        if (jenis === "Absen Masuk" && wibHour < 7) {
+          statusEl.style.color = "#dc2626";
+          statusEl.textContent = "Absen Masuk baru dibuka mulai pukul 07.00 WIB.";
+          return;
+        }
+        if (jenis === "Absen Pulang" && wibHour < 13) {
+          statusEl.style.color = "#dc2626";
+          statusEl.textContent = "Absen Pulang baru dibuka mulai pukul 13.00 WIB.";
+          return;
+        }
+      }
+
+      const parts = studentVal.split("|");
+      const nama = parts[0];
+      const nisn = parts[1];
+      const tanggal = now.toLocaleDateString("id-ID", { timeZone: "Asia/Jakarta" });
+      const jam = now.toLocaleTimeString("id-ID", { timeZone: "Asia/Jakarta" }) + " WIB";
+
+      const payload = {
+        tanggal: tanggal,
+        jam: jam,
+        kelas: currentClass,
+        nama: nama,
+        nisn: nisn,
+        jenis: jenis,
+        kegiatan: checkedIbadah.join(", "),
+        fotoBase64: compressedBase64
+      };
+
+      const btnMasuk = document.getElementById("btn-masuk");
+      const btnPulang = document.getElementById("btn-pulang");
+      btnMasuk.disabled = true;
+      btnPulang.disabled = true;
+      statusEl.style.color = "#b45309";
+      statusEl.textContent = "Sedang mengirim data & foto bukti ke Google Sheets...";
+
+      try {
+        await fetch(SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+
+        attendanceRecords.unshift({
+          timestamp: now.toISOString(),
+          tanggal: tanggal,
+          jam: jam,
+          kelas: currentClass,
+          nama: nama,
+          nisn: nisn,
+          jenis: jenis,
+          kegiatan: payload.kegiatan,
+          fotoUrl: compressedBase64
+        });
+        localStorage.setItem("mts_local_records", JSON.stringify(attendanceRecords.slice(0, 150)));
+
+        statusEl.style.color = "#047857";
+        statusEl.textContent = "Berhasil! " + jenis + " untuk " + nama + " telah terkirim pada " + jam + ".";
+        document.getElementById("foto-input").value = "";
+        document.getElementById("foto-preview").style.display = "none";
+        document.querySelectorAll('input[name="ibadah"]').forEach(function(cb) { cb.checked = false; });
+        compressedBase64 = "";
+      } catch (err) {
+        statusEl.style.color = "#dc2626";
+        statusEl.textContent = "Koneksi terputus. Periksa jaringan internet Anda lalu coba kirim ulang.";
+      } finally {
+        btnMasuk.disabled = false;
+        btnPulang.disabled = false;
+      }
+    }
+
+    function normalizeDateISO(rawDate, timestampStr) {
+      if (timestampStr) {
+        const d = new Date(timestampStr);
+        if (!isNaN(d.getTime())) {
+          return d.toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
+        }
+      }
+      if (!rawDate) return "";
+      const s = String(rawDate).trim();
+      if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+      const m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+      if (m) return m[3] + "-" + m[2].padStart(2, "0") + "-" + m[1].padStart(2, "0");
+      return "";
+    }
+
+    function resolveImageSrc(url) {
+      if (!url || url === "Tidak ada foto") return "";
+      if (url.startsWith("data:image")) return url;
+      const m = url.match(/[-\w]{25,}/);
+      if (m) return "https://drive.google.com/thumbnail?id=" + m[0] + "&sz=w800";
+      return url;
+    }
+
+    function populateWaliStudentDropdown() {
+      const kelas = document.getElementById("filter-wali-kelas").value;
+      const sel = document.getElementById("filter-wali-student");
+      const prev = sel.value;
+      sel.innerHTML = '<option value="">-- Semua Murid (Foto Disembunyikan) --</option>';
+      const list = kelas === "ALL"
+        ? [].concat(STUDENTS["Kelas 7"], STUDENTS["Kelas 8"], STUDENTS["Kelas 9"])
+        : (STUDENTS[kelas] || []);
+      list.forEach(function(s) {
+        const opt = document.createElement("option");
+        opt.value = s.nama;
+        opt.textContent = s.nama + " (NISN: " + s.nisn + ")";
+        sel.appendChild(opt);
+      });
+      sel.value = prev;
+    }
+
+    function onWaliClassChange() {
+      populateWaliStudentDropdown();
+      renderWaliTable();
+    }
+
+    function clearWaliDate() {
+      document.getElementById("filter-wali-tanggal").value = "";
+      renderWaliTable();
+    }
+
+    async function fetchFromSheets() {
+      const tbody = document.getElementById("wali-table-body");
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:16px; color:#64748b;">Memuat data dari Google Sheets...</td></tr>';
+      try {
+        const res = await fetch(SCRIPT_URL);
+        const json = await res.json();
+        if (json.status === "success" && Array.isArray(json.data)) {
+          attendanceRecords = json.data;
+        }
+      } catch (e) {
+        console.warn(e);
+      }
+      renderWaliTable();
+    }
+
+    function renderWaliTable() {
+      const kelasFilter = document.getElementById("filter-wali-kelas").value;
+      const dateFilter = document.getElementById("filter-wali-tanggal").value;
+      const studentFilter = document.getElementById("filter-wali-student").value;
+      const tbody = document.getElementById("wali-table-body");
+      tbody.innerHTML = "";
+
+      const filtered = attendanceRecords.filter(function(r) {
+        const matchKelas = kelasFilter === "ALL" || r.kelas === kelasFilter;
+        const iso = normalizeDateISO(r.tanggal, r.timestamp);
+        const matchDate = !dateFilter || iso === dateFilter;
+        const matchStudent = !studentFilter || r.nama === studentFilter;
+        return matchKelas && matchDate && matchStudent;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:16px; color:#64748b;">Belum ada data absensi ditemukan.</td></tr>';
+        return;
+      }
+
+      filtered.forEach(function(r) {
+        const tr = document.createElement("tr");
+        const tglDisplay = r.tanggal ? String(r.tanggal).slice(0, 10) : "-";
+
+        const tdWaktu = document.createElement("td");
+        tdWaktu.innerHTML = tglDisplay + '<br><strong style="color:#065f46;">' + (r.jam || "") + '</strong>';
+        tr.appendChild(tdWaktu);
+
+        const tdKelas = document.createElement("td");
+        tdKelas.textContent = r.kelas || "-";
+        tr.appendChild(tdKelas);
+
+        const tdNama = document.createElement("td");
+        tdNama.innerHTML = '<strong>' + (r.nama || "-") + '</strong><br><span style="font-size:11px; color:#64748b;">NISN: ' + (r.nisn || "-") + '</span>';
+        tr.appendChild(tdNama);
+
+        const tdJenis = document.createElement("td");
+        const span = document.createElement("span");
+        span.className = "badge " + (r.jenis === "Absen Masuk" ? "badge-masuk" : "badge-pulang");
+        span.textContent = r.jenis || "-";
+        tdJenis.appendChild(span);
+        tr.appendChild(tdJenis);
+
+        const tdKeg = document.createElement("td");
+        tdKeg.textContent = r.kegiatan || "-";
+        tr.appendChild(tdKeg);
+
+        const tdFoto = document.createElement("td");
+        if (!studentFilter) {
+          tdFoto.innerHTML = '<span style="font-size:11px; color:#64748b; font-style:italic;">Pilih nama siswa dahulu untuk melihat foto</span>';
+        } else {
+          const imgSrc = resolveImageSrc(r.fotoUrl);
+          if (imgSrc) {
+            const img = document.createElement("img");
+            img.src = imgSrc;
+            img.className = "thumb-foto";
+            img.alt = "Foto Bukti";
+            img.onclick = function() { openModal(r.nama + " (" + r.jenis + ")", imgSrc, r.fotoUrl); };
+            tdFoto.appendChild(img);
+          } else {
+            tdFoto.textContent = "-";
+          }
+        }
+        tr.appendChild(tdFoto);
+        tbody.appendChild(tr);
+      });
+    }
+
+    function openModal(title, imgSrc, rawUrl) {
+      document.getElementById("modal-title").textContent = title;
+      document.getElementById("modal-img").src = imgSrc;
+      const driveLink = document.getElementById("modal-drive-link");
+      if (rawUrl && rawUrl.startsWith("http")) {
+        driveLink.href = rawUrl;
+        driveLink.classList.remove("hidden");
+      } else {
+        driveLink.classList.add("hidden");
+      }
+      document.getElementById("foto-modal").classList.remove("hidden");
+    }
+
+    function closeModal() {
+      document.getElementById("foto-modal").classList.add("hidden");
+    }
+
+    // ADMIN FUNCTIONS
+    function getAdminPin() {
+      return localStorage.getItem("mts_admin_pin") || "123456";
+    }
+
+    function loginAdmin() {
+      if (document.getElementById("admin-pin-input").value === getAdminPin()) {
+        document.getElementById("admin-login-box").classList.add("hidden");
+        document.getElementById("admin-panel").classList.remove("hidden");
+        document.getElementById("strict-time-toggle").checked = localStorage.getItem("mts_strict_time") === "true";
+        const now = new Date();
+        document.getElementById("rekap-bulan").value = String(now.getMonth() + 1);
+        document.getElementById("rekap-tahun").value = String(now.getFullYear());
+      } else {
+        alert("PIN salah!");
+      }
+    }
+
+    function logoutAdmin() {
+      document.getElementById("admin-login-box").classList.remove("hidden");
+      document.getElementById("admin-panel").classList.add("hidden");
+      document.getElementById("admin-pin-input").value = "";
+    }
+
+    function saveAdminSettings() {
+      localStorage.setItem("mts_strict_time", document.getElementById("strict-time-toggle").checked);
+      const newPin = document.getElementById("new-pin-input").value.trim();
+      const confPin = document.getElementById("confirm-pin-input").value.trim();
+      const msg = document.getElementById("admin-save-msg");
+      if (newPin || confPin) {
+        if (newPin.length < 4) { msg.style.color = "#dc2626"; msg.textContent = "PIN baru minimal 4 karakter."; return; }
+        if (newPin !== confPin) { msg.style.color = "#dc2626"; msg.textContent = "Konfirmasi PIN tidak cocok."; return; }
+        localStorage.setItem("mts_admin_pin", newPin);
+        document.getElementById("new-pin-input").value = "";
+        document.getElementById("confirm-pin-input").value = "";
+      }
+      msg.style.color = "#047857";
+      msg.textContent = "Pengaturan berhasil disimpan!";
+    }
+
+    async function toggleRekapSection() {
+      const box = document.getElementById("admin-rekap-box");
+      box.classList.toggle("hidden");
+      if (!box.classList.contains("hidden")) {
+        try {
+          const res = await fetch(SCRIPT_URL);
+          const json = await res.json();
+          if (json.status === "success" && Array.isArray(json.data)) attendanceRecords = json.data;
+        } catch (e) {}
+        renderRekap();
+      }
+    }
+
+    function switchRekapMode(mode) {
+      rekapMode = mode;
+      document.getElementById("btn-mode-bulanan").classList.toggle("active", mode === "bulanan");
+      document.getElementById("btn-mode-harian").classList.toggle("active", mode === "harian");
+      document.getElementById("rekap-bulanan-wrap").classList.toggle("hidden", mode !== "bulanan");
+      document.getElementById("rekap-harian-wrap").classList.toggle("hidden", mode !== "harian");
+      renderRekap();
+    }
+
+    function getFilteredStudentsForRekap() {
+      const kls = document.getElementById("rekap-kelas").value;
+      const result = [];
+      ["Kelas 7", "Kelas 8", "Kelas 9"].forEach(function(k) {
+        if (kls === "ALL" || kls === k) {
+          STUDENTS[k].forEach(function(s) { result.push({ kelas: k, nama: s.nama, nisn: s.nisn }); });
+        }
+      });
+      return result;
+    }
+
+    function renderRekap() {
+      const bulan = parseInt(document.getElementById("rekap-bulan").value);
+      const tahun = parseInt(document.getElementById("rekap-tahun").value);
+      const students = getFilteredStudentsForRekap();
+
+      if (rekapMode === "bulanan") {
+        const tbody = document.getElementById("rekap-bulanan-body");
+        tbody.innerHTML = "";
+        students.forEach(function(s, idx) {
+          let masuk = 0, pulang = 0, dhuha = 0, subuh = 0, dzuhur = 0, ashar = 0, maghrib = 0, isya = 0;
+          attendanceRecords.forEach(function(r) {
+            if (r.nama !== s.nama) return;
+            const iso = normalizeDateISO(r.tanggal, r.timestamp);
+            if (!iso) return;
+            const parts = iso.split("-");
+            if (parseInt(parts[0]) !== tahun || parseInt(parts[1]) !== bulan) return;
+            if (r.jenis === "Absen Masuk") masuk++;
+            if (r.jenis === "Absen Pulang") pulang++;
+            const keg = r.kegiatan || "";
+            if (keg.includes("Sholat Dhuha")) dhuha++;
+            if (keg.includes("Sholat Subuh")) subuh++;
+            if (keg.includes("Sholat Dzuhur")) dzuhur++;
+            if (keg.includes("Sholat Ashar")) ashar++;
+            if (keg.includes("Sholat Maghrib")) maghrib++;
+            if (keg.includes("Sholat Isya")) isya++;
+          });
+          const total = dhuha + subuh + dzuhur + ashar + maghrib + isya;
+          const tr = document.createElement("tr");
+          tr.innerHTML = "<td>" + (idx + 1) + "</td><td>" + s.kelas + "</td><td><strong>" + s.nama + "</strong></td>" +
+            "<td>" + masuk + "</td><td>" + pulang + "</td><td>" + dhuha + "</td><td>" + subuh + "</td>" +
+            "<td>" + dzuhur + "</td><td>" + ashar + "</td><td>" + maghrib + "</td><td>" + isya + "</td><td><strong>" + total + "</strong></td>";
+          tbody.appendChild(tr);
+        });
+      } else {
+        const daysInMonth = new Date(tahun, bulan, 0).getDate();
+        const thead = document.getElementById("rekap-harian-head");
+        const tbody = document.getElementById("rekap-harian-body");
+        let headHtml = "<tr><th>No</th><th>Kelas</th><th>Nama Siswa</th>";
+        for (let d = 1; d <= daysInMonth; d++) headHtml += "<th>" + d + "</th>";
+        headHtml += "</tr>";
+        thead.innerHTML = headHtml;
+        tbody.innerHTML = "";
+
+        students.forEach(function(s, idx) {
+          let rowHtml = "<tr><td>" + (idx + 1) + "</td><td>" + s.kelas + "</td><td style='white-space:nowrap;'><strong>" + s.nama + "</strong></td>";
+          for (let d = 1; d <= daysInMonth; d++) {
+            const dt = new Date(tahun, bulan - 1, d);
+            const iso = tahun + "-" + String(bulan).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+            const isFriday = dt.getDay() === 5;
+            const isHoliday = HOLIDAYS_2026_2027.includes(iso);
+            if (isFriday || isHoliday) {
+              rowHtml += "<td><span class='badge-libur'>Hari Libur</span></td>";
+            } else {
+              const hadir = attendanceRecords.some(function(r) {
+                return r.nama === s.nama && normalizeDateISO(r.tanggal, r.timestamp) === iso;
+              });
+              rowHtml += "<td style='text-align:center;'>" + (hadir ? "<span class='badge badge-masuk'>Hadir</span>" : "-") + "</td>";
+            }
+          }
+          rowHtml += "</tr>";
+          tbody.innerHTML += rowHtml;
+        });
+      }
+    }
+  </script>
+</body>
+</html>
