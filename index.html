@@ -6,6 +6,7 @@
   <title>Absensi Harian - MTs Sabilul Huda Kedungrejo</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
     body { background-color: #ecfdf5; color: #1e293b; line-height: 1.5; }
@@ -139,6 +140,64 @@
         </div>
         <p id="submit-status" class="status-msg"></p>
       </div>
+
+      <!-- MENU DOWNLOAD REKAP PDF DI HALAMAN MUKA (AKSES SISWA & WALI MURID) -->
+      <div class="card">
+        <h2>3. Download Rekap Absensi Bulanan (PDF)</h2>
+        <p style="font-size:13px; color:#64748b; margin-bottom:12px;">
+          Siswa dan Wali Murid dapat mengunduh langsung laporan absensi bulanan resmi lengkap dengan barcode verifikasi tanpa perlu login Admin.
+        </p>
+        <div class="pdf-box" style="margin-bottom:0;">
+          <div class="filter-grid-4">
+            <div>
+              <label style="font-size:12px; font-weight:600; display:block; margin-bottom:4px;">Bulan</label>
+              <select id="pub-rekap-bulan">
+                <option value="1">Januari</option>
+                <option value="2">Februari</option>
+                <option value="3">Maret</option>
+                <option value="4">April</option>
+                <option value="5">Mei</option>
+                <option value="6">Juni</option>
+                <option value="7">Juli</option>
+                <option value="8">Agustus</option>
+                <option value="9">September</option>
+                <option value="10">Oktober</option>
+                <option value="11">November</option>
+                <option value="12">Desember</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:12px; font-weight:600; display:block; margin-bottom:4px;">Tahun</label>
+              <select id="pub-rekap-tahun">
+                <option value="2026">2026</option>
+                <option value="2027">2027</option>
+                <option value="2028">2028</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:12px; font-weight:600; display:block; margin-bottom:4px;">Kelas</label>
+              <select id="pub-rekap-kelas" onchange="populatePublicRekapStudentDropdown()">
+                <option value="ALL">Semua Kelas</option>
+                <option value="Kelas 7">Kelas 7</option>
+                <option value="Kelas 8">Kelas 8</option>
+                <option value="Kelas 9">Kelas 9</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:12px; font-weight:600; display:block; margin-bottom:4px;">Pilih Nama Siswa</label>
+              <select id="pub-rekap-student">
+                <option value="">-- Pilih Siswa --</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="submit-grid">
+            <button onclick="downloadStudentPDF('pub')" class="btn-submit btn-pdf">📥 Download Rekap Per Siswa (PDF)</button>
+            <button onclick="downloadClassPDF('pub')" class="btn-submit btn-secondary">📚 Download Rekap Satu Kelas Sekaligus (PDF)</button>
+          </div>
+          <p id="pub-pdf-status-msg" class="status-msg" style="color:#065f46;"></p>
+        </div>
+      </div>
     </section>
 
     <!-- TAB WALI MURID -->
@@ -247,7 +306,7 @@
 
           <!-- MENU DOWNLOAD REKAP PDF -->
           <div class="pdf-box">
-            <h3>📄 Download Laporan Absensi Bulanan (PDF dengan Kop Resmi)</h3>
+            <h3>📄 Download Laporan Absensi Bulanan (PDF dengan Kop Resmi &amp; Barcode)</h3>
             <div class="filter-grid-4">
               <div>
                 <label style="font-size:12px; font-weight:600; display:block; margin-bottom:4px;">Bulan</label>
@@ -292,8 +351,8 @@
             </div>
 
             <div class="submit-grid">
-              <button onclick="downloadStudentPDF()" class="btn-submit btn-pdf">📥 Download Rekap Per Siswa (PDF)</button>
-              <button onclick="downloadClassPDF()" class="btn-submit btn-secondary">📚 Download Rekap Satu Kelas Sekaligus (PDF)</button>
+              <button onclick="downloadStudentPDF('admin')" class="btn-submit btn-pdf">📥 Download Rekap Per Siswa (PDF)</button>
+              <button onclick="downloadClassPDF('admin')" class="btn-submit btn-secondary">📚 Download Rekap Satu Kelas Sekaligus (PDF)</button>
             </div>
             <p id="pdf-status-msg" class="status-msg" style="color:#065f46;"></p>
           </div>
@@ -352,6 +411,13 @@
       "Januari", "Februari", "Maret", "April", "Mei", "Juni",
       "Juli", "Agustus", "September", "Oktober", "November", "Desember"
     ];
+
+    const KEPALA_MADRASAH = "Abdul Fatah, M.Pd.";
+    const WALI_KELAS_MAP = {
+      "Kelas 7": "Kartono, S.Pd.",
+      "Kelas 8": "Muji Leksana, S.Pd.",
+      "Kelas 9": "Ali Mahfud, M.A."
+    };
 
     const HOLIDAYS_2026_2027 = [
       "2026-01-01","2026-01-16","2026-02-17","2026-03-19","2026-03-21","2026-03-22",
@@ -426,6 +492,15 @@
     setInterval(updateClock, 1000);
     updateClock();
 
+    function initDefaultMonthYear() {
+      const now = new Date();
+      const pubBulan = document.getElementById("pub-rekap-bulan");
+      const pubTahun = document.getElementById("pub-rekap-tahun");
+      if (pubBulan) pubBulan.value = String(now.getMonth() + 1);
+      if (pubTahun) pubTahun.value = String(now.getFullYear());
+      populatePublicRekapStudentDropdown();
+    }
+
     function switchTab(tab) {
       ["siswa", "wali", "admin"].forEach(function(t) {
         document.getElementById("view-" + t).classList.toggle("hidden", t !== tab);
@@ -457,6 +532,7 @@
       });
     }
     selectClass("Kelas 7");
+    initDefaultMonthYear();
 
     function previewImage(event) {
       const file = event.target.files[0];
@@ -777,9 +853,9 @@
       renderRekap();
     }
 
-    function populateRekapStudentDropdown() {
-      const kelas = document.getElementById("rekap-kelas").value;
-      const sel = document.getElementById("rekap-student");
+    function populateStudentDropdownByIds(kelasSelectId, studentSelectId) {
+      const kelas = document.getElementById(kelasSelectId).value;
+      const sel = document.getElementById(studentSelectId);
       const prev = sel.value;
       sel.innerHTML = '<option value="">-- Pilih Nama Siswa --</option>';
       const list = [];
@@ -795,6 +871,14 @@
         sel.appendChild(opt);
       });
       if (prev) sel.value = prev;
+    }
+
+    function populateRekapStudentDropdown() {
+      populateStudentDropdownByIds("rekap-kelas", "rekap-student");
+    }
+
+    function populatePublicRekapStudentDropdown() {
+      populateStudentDropdownByIds("pub-rekap-kelas", "pub-rekap-student");
     }
 
     function switchRekapMode(mode) {
@@ -882,7 +966,7 @@
       }
     }
 
-    // ==================== PDF GENERATOR DENGAN KOP RESMI ====================
+    // ==================== PDF GENERATOR DENGAN KOP RESMI & BARCODE ====================
     function getLogoDataUrl() {
       return new Promise(function(resolve) {
         const img = new Image();
@@ -901,6 +985,23 @@
         img.onerror = function() { resolve(null); };
         img.src = "logo.png";
       });
+    }
+
+    function generateBarcodeDataUrl(codeText) {
+      try {
+        const canvas = document.createElement("canvas");
+        JsBarcode(canvas, codeText, {
+          format: "CODE128",
+          width: 1.6,
+          height: 36,
+          displayValue: true,
+          fontSize: 10,
+          margin: 2
+        });
+        return canvas.toDataURL("image/png");
+      } catch (e) {
+        return null;
+      }
     }
 
     function drawKopSurat(doc, logoDataUrl) {
@@ -934,29 +1035,48 @@
       doc.line(14, 37, pageWidth - 14, 37);
     }
 
+    function getRealtimeDateFormatted() {
+      const now = new Date();
+      return now.toLocaleDateString("id-ID", {
+        timeZone: "Asia/Jakarta",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      });
+    }
+
     function renderStudentPage(doc, student, bulan, tahun, logoDataUrl) {
       const pageWidth = doc.internal.pageSize.getWidth();
       const monthLabel = MONTH_NAMES[bulan - 1] + " " + tahun;
       const daysInMonth = new Date(tahun, bulan, 0).getDate();
+      const klsNum = student.kelas.replace("Kelas ", "");
+      const barcodeValue = student.nisn + "-" + klsNum + "-" + String(bulan).padStart(2, "0") + tahun;
+      const barcodeDataUrl = generateBarcodeDataUrl(barcodeValue);
+      const downloadDateStr = getRealtimeDateFormatted();
 
       drawKopSurat(doc, logoDataUrl);
 
       doc.setFont("times", "bold");
       doc.setFontSize(12);
-      doc.text("LAPORAN ABSENSI BULANAN", pageWidth / 2, 44, { align: "center" });
+      doc.text("LAPORAN ABSENSI BULANAN", pageWidth / 2, 43.5, { align: "center" });
 
       // Identitas Siswa sesuai format KOP ABSENSI.docx
       doc.setFont("times", "normal");
-      doc.setFontSize(10);
-      doc.text("Nama Murid", 14, 52);
-      doc.text(": " + student.nama, 38, 52);
-      doc.text("Kelas", 132, 52);
-      doc.text(": " + student.kelas, 148, 52);
+      doc.setFontSize(9.5);
+      doc.text("Nama Murid", 14, 51);
+      doc.text(": " + student.nama, 36, 51);
+      doc.text("Kelas", 108, 51);
+      doc.text(": " + student.kelas, 121, 51);
 
-      doc.text("NISN", 14, 58);
-      doc.text(": " + student.nisn, 38, 58);
-      doc.text("Bulan", 132, 58);
-      doc.text(": " + monthLabel, 148, 58);
+      doc.text("NISN", 14, 56.5);
+      doc.text(": " + student.nisn, 36, 56.5);
+      doc.text("Bulan", 108, 56.5);
+      doc.text(": " + monthLabel, 121, 56.5);
+
+      // Barcode otomatis sesuai identitas siswa & bulan/tahun
+      if (barcodeDataUrl) {
+        doc.addImage(barcodeDataUrl, "PNG", 152, 45.5, 44, 14);
+      }
 
       const rows = [];
       let totalMasuk = 0, totalPulang = 0;
@@ -1028,7 +1148,7 @@
       ]);
 
       doc.autoTable({
-        startY: 62,
+        startY: 61,
         head: [["No", "Tanggal", "Masuk", "Pulang", "Dhuha", "Subuh", "Dzuhur", "Ashar", "Maghrib", "Isya"]],
         body: rows,
         theme: "grid",
@@ -1038,37 +1158,61 @@
         margin: { left: 14, right: 14 }
       });
 
-      // Tanda tangan
+      // Tanda tangan dengan nama Kepala Madrasah, Wali Kelas, & tanggal realtime
       const finalY = doc.lastAutoTable.finalY + 8;
-      if (finalY < 265) {
+      if (finalY < 268) {
+        const waliNama = WALI_KELAS_MAP[student.kelas] || "........................................";
         doc.setFont("times", "normal");
         doc.setFontSize(9.5);
         doc.text("Mengetahui,", 26, finalY);
-        doc.text("Bojonegoro, ........................ " + tahun, 130, finalY);
+        doc.text("Bojonegoro, " + downloadDateStr, 128, finalY);
         doc.text("Kepala MTs Sabilul Huda", 26, finalY + 5);
-        doc.text("Wali Kelas " + student.kelas.replace("Kelas ", ""), 130, finalY + 5);
-        doc.text("( ........................................ )", 22, finalY + 22);
-        doc.text("( ........................................ )", 126, finalY + 22);
+        doc.text("Wali Kelas " + klsNum, 128, finalY + 5);
+
+        doc.setFont("times", "bold");
+        doc.text(KEPALA_MADRASAH, 26, finalY + 23);
+        doc.text(waliNama, 128, finalY + 23);
+
+        // Garis bawah nama pejabat
+        const kWidth = doc.getTextWidth(KEPALA_MADRASAH);
+        const wWidth = doc.getTextWidth(waliNama);
+        doc.setLineWidth(0.3);
+        doc.line(26, finalY + 23.8, 26 + kWidth, finalY + 23.8);
+        doc.line(128, finalY + 23.8, 128 + wWidth, finalY + 23.8);
       }
     }
 
-    async function downloadStudentPDF() {
-      const msg = document.getElementById("pdf-status-msg");
-      const val = document.getElementById("rekap-student").value;
+    async function ensureLatestRecords() {
+      try {
+        const res = await fetch(SCRIPT_URL);
+        const json = await res.json();
+        if (json.status === "success" && Array.isArray(json.data)) {
+          attendanceRecords = json.data;
+        }
+      } catch (e) {
+        console.warn("Menggunakan data lokal sementara:", e);
+      }
+    }
+
+    async function downloadStudentPDF(source) {
+      const isPub = source === "pub";
+      const msg = document.getElementById(isPub ? "pub-pdf-status-msg" : "pdf-status-msg");
+      const val = document.getElementById(isPub ? "pub-rekap-student" : "rekap-student").value;
       if (!val) {
         msg.style.color = "#dc2626";
         msg.textContent = "Silakan pilih nama siswa terlebih dahulu pada dropdown Pilih Nama Siswa!";
         return;
       }
 
-      const bulan = parseInt(document.getElementById("rekap-bulan").value);
-      const tahun = parseInt(document.getElementById("rekap-tahun").value);
+      const bulan = parseInt(document.getElementById(isPub ? "pub-rekap-bulan" : "rekap-bulan").value);
+      const tahun = parseInt(document.getElementById(isPub ? "pub-rekap-tahun" : "rekap-tahun").value);
       const parts = val.split("|");
       const student = { nama: parts[0], nisn: parts[1], kelas: parts[2] };
 
       msg.style.color = "#b45309";
-      msg.textContent = "Menyiapkan file PDF untuk " + student.nama + "...";
+      msg.textContent = "Menyiapkan data terbaru & file PDF untuk " + student.nama + "...";
 
+      await ensureLatestRecords();
       const logoDataUrl = await getLogoDataUrl();
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
@@ -1083,11 +1227,12 @@
       msg.textContent = "Berhasil mengunduh: " + fileName;
     }
 
-    async function downloadClassPDF() {
-      const msg = document.getElementById("pdf-status-msg");
-      const kelas = document.getElementById("rekap-kelas").value;
-      const bulan = parseInt(document.getElementById("rekap-bulan").value);
-      const tahun = parseInt(document.getElementById("rekap-tahun").value);
+    async function downloadClassPDF(source) {
+      const isPub = source === "pub";
+      const msg = document.getElementById(isPub ? "pub-pdf-status-msg" : "pdf-status-msg");
+      const kelas = document.getElementById(isPub ? "pub-rekap-kelas" : "rekap-kelas").value;
+      const bulan = parseInt(document.getElementById(isPub ? "pub-rekap-bulan" : "rekap-bulan").value);
+      const tahun = parseInt(document.getElementById(isPub ? "pub-rekap-tahun" : "rekap-tahun").value);
 
       const students = [];
       ["Kelas 7", "Kelas 8", "Kelas 9"].forEach(function(k) {
@@ -1103,8 +1248,9 @@
       }
 
       msg.style.color = "#b45309";
-      msg.textContent = "Menyusun PDF untuk " + students.length + " siswa (" + (kelas === "ALL" ? "Semua Kelas" : kelas) + ")...";
+      msg.textContent = "Menyiapkan data terbaru & menyusun PDF untuk " + students.length + " siswa (" + (kelas === "ALL" ? "Semua Kelas" : kelas) + ")...";
 
+      await ensureLatestRecords();
       const logoDataUrl = await getLogoDataUrl();
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
