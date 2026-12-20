@@ -90,6 +90,7 @@
       <button onclick="switchTab('siswa')" id="tab-siswa" class="nav-btn active">Absensi Siswa</button>
       <button onclick="switchTab('wali')" id="tab-wali" class="nav-btn">Cek Wali Murid</button>
       <button onclick="switchTab('admin')" id="tab-admin" class="nav-btn">Admin Madrasah</button>
+      <button onclick="switchTab('download')" id="tab-download" class="nav-btn">Download Rekap</button>
     </nav>
   </header>
 
@@ -141,11 +142,14 @@
         <p id="submit-status" class="status-msg"></p>
       </div>
 
-      <!-- MENU DOWNLOAD REKAP PDF DI HALAMAN MUKA (AKSES SISWA & WALI MURID) -->
+    </section>
+
+    <!-- TAB DOWNLOAD REKAP (AKSES SISWA, WALI MURID & ADMIN) -->
+    <section id="view-download" class="hidden">
       <div class="card">
-        <h2>3. Download Rekap Absensi Bulanan (PDF)</h2>
+        <h2>Download Rekap Absensi Bulanan (PDF)</h2>
         <p style="font-size:13px; color:#64748b; margin-bottom:12px;">
-          Siswa dan Wali Murid dapat mengunduh langsung laporan absensi bulanan resmi lengkap dengan barcode verifikasi tanpa perlu login Admin.
+          Pilih bulan, tahun, kelas, dan nama siswa untuk mencetak atau mengunduh laporan absensi bulanan resmi lengkap dengan kop madrasah, barcode verifikasi, nama Kepala Madrasah &amp; Wali Kelas, serta tanggal download real-time.
         </p>
         <div class="pdf-box" style="margin-bottom:0;">
           <div class="filter-grid-4">
@@ -502,13 +506,17 @@
     }
 
     function switchTab(tab) {
-      ["siswa", "wali", "admin"].forEach(function(t) {
+      ["siswa", "wali", "admin", "download"].forEach(function(t) {
         document.getElementById("view-" + t).classList.toggle("hidden", t !== tab);
         document.getElementById("tab-" + t).classList.toggle("active", t === tab);
       });
       if (tab === "wali") {
         populateWaliStudentDropdown();
         fetchFromSheets();
+      }
+      if (tab === "download") {
+        populatePublicRekapStudentDropdown();
+        ensureLatestRecords();
       }
     }
 
