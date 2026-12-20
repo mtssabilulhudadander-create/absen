@@ -283,7 +283,7 @@
     <section id="view-admin" class="hidden">
       <div id="admin-login-box" class="card" style="max-width:400px; margin:0 auto; text-align:center;">
         <h2>Login Admin Madrasah</h2>
-        <p style="font-size:12px; color:#64748b; margin-bottom:12px;">Masukkan PIN Admin (Default: <strong>123456</strong>)</p>
+        
         <div class="form-group">
           <input type="password" id="admin-pin-input" placeholder="Masukkan PIN" style="text-align:center;" />
         </div>
@@ -827,7 +827,7 @@
 
     // ADMIN FUNCTIONS
     function getAdminPin() {
-      return localStorage.getItem("mts_admin_pin") || "mtssh1992";
+      return localStorage.getItem("mts_admin_pin") || "123456";
     }
 
     function loginAdmin() {
