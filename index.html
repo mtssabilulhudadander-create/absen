@@ -21,14 +21,38 @@
     .clock-time { color: #fcd34d; font-weight: bold; font-size: 16px; }
     nav { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
     .nav-btn { padding: 9px 16px; border: none; border-radius: 8px; font-weight: 600; font-size: 13px; cursor: pointer; background: #d1fae5; color: #065f46; transition: 0.2s; }
-    .nav-btn:hover { background: #a7f3d0; }
-    .nav-btn.active { background: #059669; color: #ffffff; }
+    .nav-btn:hover { filter: brightness(0.96); transform: translateY(-1px); }
+    .nav-btn.active { color: #ffffff; box-shadow: 0 3px 8px rgba(0,0,0,0.16); }
+
+    /* Warna berbeda untuk tiap tombol menu navigasi */
+    #tab-siswa { background: #d1fae5; color: #065f46; border: 1.5px solid #34d399; }
+    #tab-siswa.active { background: #059669; color: #ffffff; border-color: #059669; }
+
+    #tab-wali { background: #dbeafe; color: #1e40af; border: 1.5px solid #60a5fa; }
+    #tab-wali.active { background: #2563eb; color: #ffffff; border-color: #2563eb; }
+
+    #tab-admin { background: #fef3c7; color: #92400e; border: 1.5px solid #fbbf24; }
+    #tab-admin.active { background: #d97706; color: #ffffff; border-color: #d97706; }
+
+    #tab-download { background: #fee2e2; color: #991b1b; border: 1.5px solid #f87171; }
+    #tab-download.active { background: #dc2626; color: #ffffff; border-color: #dc2626; }
     main { max-width: 960px; margin: 20px auto; padding: 0 16px 40px; }
     .card { background: #ffffff; border-radius: 16px; padding: 20px; margin-bottom: 18px; border: 1px solid #d1fae5; box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
     .card h2 { color: #064e3b; font-size: 17px; margin-bottom: 14px; }
     .class-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    .class-btn { padding: 14px 8px; border-radius: 12px; border: 2px solid #a7f3d0; background: #fff; color: #065f46; font-weight: 800; font-size: 15px; cursor: pointer; }
-    .class-btn.active { background: #059669; color: #fff; border-color: #059669; }
+    .class-btn { padding: 14px 8px; border-radius: 12px; border: 2px solid #cbd5e1; background: #fff; font-weight: 800; font-size: 15px; cursor: pointer; transition: 0.2s; }
+    .class-btn:hover { filter: brightness(0.97); }
+    .class-btn.active { color: #ffffff; box-shadow: 0 4px 10px rgba(0,0,0,0.14); }
+
+    /* Warna berbeda untuk tiap tombol kelas */
+    #btn-Kelas\ 7 { border-color: #10b981; color: #047857; background: #ecfdf5; }
+    #btn-Kelas\ 7.active { background: #059669; border-color: #047857; color: #ffffff; }
+
+    #btn-Kelas\ 8 { border-color: #3b82f6; color: #1d4ed8; background: #eff6ff; }
+    #btn-Kelas\ 8.active { background: #2563eb; border-color: #1d4ed8; color: #ffffff; }
+
+    #btn-Kelas\ 9 { border-color: #8b5cf6; color: #6d28d9; background: #f5f3ff; }
+    #btn-Kelas\ 9.active { background: #7c3aed; border-color: #6d28d9; color: #ffffff; }
     .form-group { margin-bottom: 16px; }
     label.title { display: block; font-weight: 600; font-size: 14px; margin-bottom: 6px; }
     select, input[type="text"], input[type="password"], input[type="date"] { width: 100%; padding: 11px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 14px; background: #f8fafc; }
